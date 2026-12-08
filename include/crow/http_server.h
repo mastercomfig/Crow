@@ -193,6 +193,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                         init_count++;
                         while (1)
                         {
+#if CROW_HAS_EXCEPTIONS
                             try
                             {
                                 if (io_context_pool_[i]->run() == 0)
@@ -205,6 +206,13 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             {
                                 CROW_LOG_ERROR << "Worker Crash: An uncaught exception occurred: " << e.what();
                             }
+#else
+                            if (io_context_pool_[i]->run() == 0)
+                            {
+                                // when io_service.run returns 0, there are no more works to do.
+                                break;
+                            }
+#endif
                         }
                     }));
 

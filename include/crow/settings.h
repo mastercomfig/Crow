@@ -34,6 +34,15 @@
 
 // compiler flags
 
+#if defined(__cpp_exceptions) || defined(__EXCEPTIONS) || (defined(_CPPUNWIND) && _CPPUNWIND)
+#define CROW_HAS_EXCEPTIONS 1
+#define CROW_THROW(ex) throw (ex)
+#else
+#define CROW_HAS_EXCEPTIONS 0
+#include <cstdlib>
+#define CROW_THROW(ex) std::abort()
+#endif
+
 #if defined(_MSC_VER)
 #if _MSC_VER < 1900
 #define CROW_MSVC_WORKAROUND

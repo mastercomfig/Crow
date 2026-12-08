@@ -41,7 +41,11 @@ namespace crow
         /// Helper function to throw an exception if i is larger than len
         constexpr unsigned requires_in_range(unsigned i, unsigned len)
         {
+#if CROW_HAS_EXCEPTIONS
             return i >= len ? throw OutOfRange(i, len) : i;
+#else
+            return i >= len ? (std::abort(), 0u) : i;
+#endif
         }
 
         /// A constant string implementation.
@@ -194,7 +198,11 @@ namespace crow
 
         static inline unsigned find_closing_tag_runtime(const char* s, unsigned p)
         {
+#if CROW_HAS_EXCEPTIONS
             return s[p] == 0   ? throw std::runtime_error("unmatched tag <") :
+#else
+            return s[p] == 0   ? (std::abort(), 0u) :
+#endif
                    s[p] == '>' ? p :
                                  find_closing_tag_runtime(s, p + 1);
         }
@@ -212,7 +220,11 @@ namespace crow
                                     std::strncmp(s + p, "<string>", 8) == 0) ?
                                                                            get_parameter_tag_runtime(s, find_closing_tag_runtime(s, p)) * 6 + 4 :
                                    std::strncmp(s + p, "<path>", 6) == 0 ? get_parameter_tag_runtime(s, find_closing_tag_runtime(s, p)) * 6 + 5 :
+#if CROW_HAS_EXCEPTIONS
                                                                            throw std::runtime_error("invalid parameter type")) :
+#else
+                                                                           (std::abort(), uint64_t{0})) :
+#endif
                                  get_parameter_tag_runtime(s, p + 1);
         }
 #ifndef CROW_MSVC_WORKAROUND
@@ -225,7 +237,11 @@ namespace crow
                                      is_float(s, p) ? get_parameter_tag(s, find_closing_tag(s, p)) * 6 + 3 :
                                      is_str(s, p)   ? get_parameter_tag(s, find_closing_tag(s, p)) * 6 + 4 :
                                      is_path(s, p)  ? get_parameter_tag(s, find_closing_tag(s, p)) * 6 + 5 :
+#if CROW_HAS_EXCEPTIONS
                                                       throw std::runtime_error("invalid parameter type")) :
+#else
+                                                      (std::abort(), uint64_t{0})) :
+#endif
                                  get_parameter_tag(s, p + 1);
         }
 #endif

@@ -175,7 +175,7 @@ namespace crow
               boundary(get_boundary(get_header_value("Content-Type")))
             {
                 if (boundary.empty())
-                    throw bad_request("Empty boundary in multipart message");
+                    CROW_THROW(bad_request("Empty boundary in multipart message"));
                 parse_body(req.body);
             }
 
@@ -208,7 +208,7 @@ namespace crow
                     if (found == std::string_view::npos)
                     {
                         // did not find delimiter; probably an ill-formed body; ignore the rest
-                        throw bad_request("Unable to find multipart delimiter. Probably ill-formed body.");
+                        CROW_THROW(bad_request("Unable to find multipart delimiter. Probably ill-formed body."));
                     }
 
                     const std::string_view section = body.substr(0, found);
@@ -223,7 +223,7 @@ namespace crow
                         const auto name_header = section_params.find("name");
                         if (name_header == section_params.end())
                         {
-                            throw bad_request("Unable to find header 'name' in multipart section. Probably ill-formed body.");
+                            CROW_THROW(bad_request("Unable to find header 'name' in multipart section. Probably ill-formed body."));
                         }
                         part_map.emplace(name_header->second, parsed_section);
                         parts.push_back(std::move(parsed_section));
@@ -236,7 +236,7 @@ namespace crow
                 const size_t found = section.find(crlfcrlf);
                 if (found==std::string_view::npos)
                 {
-                    throw bad_request("Section Header end missing in multipart message");
+                    CROW_THROW(bad_request("Section Header end missing in multipart message"));
                 }
                 const std::string_view head_line = section.substr(0, found + 2);
                 section = section.substr(found + 4);

@@ -154,7 +154,7 @@ namespace crow
                 }
                 else
                 {
-                    throw bad_request("Empty boundary in multipart message");
+                    CROW_THROW(bad_request("Empty boundary in multipart message"));
                 }
             }
 
@@ -186,7 +186,7 @@ namespace crow
                     if (found == std::string::npos)
                     {
                         // did not find delimiter; probably an ill-formed body; throw to indicate the issue to user
-                        throw bad_request("Unable to find delimiter in multipart message. Probably ill-formed body");
+                        CROW_THROW(bad_request("Unable to find delimiter in multipart message. Probably ill-formed body"));
                     }
                     std::string section = body.substr(0, found);
 
@@ -199,7 +199,7 @@ namespace crow
                             parsed_section.headers, "Content-Disposition").params;
                         const auto name_header = section_params_headers.find("name");
                         if (name_header == section_params_headers.end()) {
-                            throw bad_request("Unable to find header 'name' in multipart section. Probably ill-formed body.");
+                            CROW_THROW(bad_request("Unable to find header 'name' in multipart section. Probably ill-formed body."));
                         } else {
                             part_map.emplace(name_header->second, parsed_section);
                             parts.push_back(std::move(parsed_section));
@@ -215,7 +215,7 @@ namespace crow
                 size_t found = section.find(crlfcrlf);
                 if (found == std::string::npos)
                 {
-                    throw bad_request("Unable to find section headers in multipart message. Probably ill-formed body.");
+                    CROW_THROW(bad_request("Unable to find section headers in multipart message. Probably ill-formed body."));
                 }
                 std::string head_line = section.substr(0, found + 2);
                 section.erase(0, found + 4);

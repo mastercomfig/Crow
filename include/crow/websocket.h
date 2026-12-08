@@ -419,7 +419,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
 
                               if (!ec && bytes_transferred != 2)
                               {
-                                  throw std::runtime_error("WebSocket:MiniHeader:async_read fail:asio bug?");
+                                  CROW_THROW(std::runtime_error("WebSocket:MiniHeader:async_read fail:asio bug?"));
                               }
 #endif
 
@@ -486,7 +486,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
 #ifdef CROW_ENABLE_DEBUG
                               if (!ec && bytes_transferred != 2)
                               {
-                                  throw std::runtime_error("WebSocket:Len16:async_read fail:asio bug?");
+                                  CROW_THROW(std::runtime_error("WebSocket:Len16:async_read fail:asio bug?"));
                               }
 #endif
 
@@ -521,7 +521,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
 #ifdef CROW_ENABLE_DEBUG
                               if (!ec && bytes_transferred != 8)
                               {
-                                  throw std::runtime_error("WebSocket:Len16:async_read fail:asio bug?");
+                                  CROW_THROW(std::runtime_error("WebSocket:Len16:async_read fail:asio bug?"));
                               }
 #endif
 
@@ -565,7 +565,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
 #ifdef CROW_ENABLE_DEBUG
                                   if (!ec && bytes_transferred != 4)
                                   {
-                                      throw std::runtime_error("WebSocket:Mask:async_read fail:asio bug?");
+                                      CROW_THROW(std::runtime_error("WebSocket:Mask:async_read fail:asio bug?"));
                                   }
 #endif
 
@@ -802,6 +802,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
             template<typename Callable>
             bool call_handler(Callable&& handler)
             {
+#if CROW_HAS_EXCEPTIONS
                 std::string error;
                 try
                 {
@@ -823,6 +824,10 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                     close("", CloseStatusCode::UnexpectedCondition);
                 check_destroy(CloseStatusCode::UnexpectedCondition);
                 return false;
+#else
+                handler();
+                return true;
+#endif
             }
 
             /// Send the buffers' data through the socket.

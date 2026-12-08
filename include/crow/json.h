@@ -20,6 +20,10 @@
 #include "crow/returnable.h"
 #include "crow/logging.h"
 
+#if !CROW_HAS_EXCEPTIONS && !defined(CROW_JSON_NO_ERROR_CHECK)
+#define CROW_JSON_NO_ERROR_CHECK
+#endif
+
 using std::isinf;
 using std::isnan;
 
@@ -581,9 +585,9 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                                         }
                                         else
                                         {
-                                            *tail++ = 0xEF;
-                                            *tail++ = 0xBF;
-                                            *tail++ = 0xBD;
+                                            *tail++ = static_cast<char>(0xEF);
+                                            *tail++ = static_cast<char>(0xBF);
+                                            *tail++ = static_cast<char>(0xBD);
                                         }
                                     }
                                     else if (code >= 0x800)
@@ -867,7 +871,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             case num_type::Double_precision_floating_point: os << r.d(); break;
                             case num_type::Signed_integer: os << r.i(); break;
                             case num_type::Unsigned_integer: os << r.u(); break;
-                            case num_type::Null: throw std::runtime_error("Number with num_type Null");
+                            case num_type::Null: CROW_THROW(std::runtime_error("Number with num_type Null")); break;
                         }
                     }
                     break;

@@ -142,7 +142,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                         return !has_end_match;
 
                     default:
-                        throw std::logic_error("invalid type");
+                        CROW_THROW(std::logic_error("invalid type"));
                 }
             }
         };
@@ -341,7 +341,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                                 }
                                 break;
                                 default:
-                                    throw std::runtime_error("not implemented tag type" + utility::lexical_cast<std::string>(static_cast<int>(ctx.t())));
+                                    CROW_THROW(std::runtime_error("not implemented tag type" + utility::lexical_cast<std::string>(static_cast<int>(ctx.t()))));
                             }
                         }
                         break;
@@ -407,7 +407,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                                     current = action.pos;
                                     break;
                                 default:
-                                    throw std::runtime_error("{{#: not implemented context type: " + utility::lexical_cast<std::string>(static_cast<int>(ctx.t())));
+                                    CROW_THROW(std::runtime_error("{{#: not implemented context type: " + utility::lexical_cast<std::string>(static_cast<int>(ctx.t()))));
                                     break;
                             }
                             break;
@@ -416,7 +416,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             stack.pop_back();
                             break;
                         default:
-                            throw std::runtime_error("not implemented " + utility::lexical_cast<std::string>(static_cast<int>(action.t)));
+                            CROW_THROW(std::runtime_error("not implemented " + utility::lexical_cast<std::string>(static_cast<int>(action.t))));
                     }
                     current++;
                 }
@@ -515,12 +515,12 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                     size_t endIdx = body_.find(tag_close, idx);
                     if (endIdx == idx)
                     {
-                        throw invalid_template_exception("empty tag is not allowed");
+                        CROW_THROW(invalid_template_exception("empty tag is not allowed"));
                     }
                     if (endIdx == body_.npos)
                     {
                         // error, no matching tag
-                        throw invalid_template_exception("not matched opening tag");
+                        CROW_THROW(invalid_template_exception("not matched opening tag"));
                     }
                     current = endIdx + tag_close.size();
                     char tag_char = body_[idx];
@@ -544,22 +544,22 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             {
                                 if (blockPositions.empty())
                                 {
-                                    throw invalid_template_exception(
+                                    CROW_THROW(invalid_template_exception(
                                              std::string("unexpected closing tag: ")
                                              + body_.substr(idx, endIdx - idx)
-                                             );
+                                             ));
                                 }
                                 auto& matched = actions_[blockPositions.back()];
                                 if (body_.compare(idx, endIdx - idx,
                                                   body_, matched.start, matched.end - matched.start) != 0)
                                 {
-                                     throw invalid_template_exception(
+                                     CROW_THROW(invalid_template_exception(
                                              std::string("not matched {{")
                                              + matched.tag_char
                                              + "{{/ pair: "
                                              + body_.substr(matched.start, matched.end - matched.start) + ", "
                                              + body_.substr(idx, endIdx - idx)
-                                             );
+                                             ));
                                 }
                                 matched.pos = static_cast<int>(actions_.size());
                                 matched.has_end_match = true;
@@ -590,12 +590,12 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             break;
                         case '{':
                             if (tag_open != "{{" || tag_close != "}}")
-                                throw invalid_template_exception("cannot use triple mustache when delimiter changed");
+                                CROW_THROW(invalid_template_exception("cannot use triple mustache when delimiter changed"));
 
                             idx++;
                             if (body_[endIdx + 2] != '}')
                             {
-                                throw invalid_template_exception("{{{: }}} not matched");
+                                CROW_THROW(invalid_template_exception("{{{: }}} not matched"));
                             }
                             while (body_[idx] == ' ')
                                 idx++;
@@ -618,7 +618,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                             actions_.emplace_back(tag_char, ActionType::Ignore, idx, endIdx);
                             endIdx--;
                             if (body_[endIdx] != '=')
-                                throw invalid_template_exception("{{=: not matching = tag: " + body_.substr(idx, endIdx - idx));
+                                CROW_THROW(invalid_template_exception("{{=: not matching = tag: " + body_.substr(idx, endIdx - idx)));
                             endIdx--;
                             while (body_[idx] == ' ')
                                 idx++;
@@ -636,18 +636,18 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                                             i++;
                                         tag_close = body_.substr(i, endIdx - i);
                                         if (tag_open.empty())
-                                            throw invalid_template_exception("{{=: empty open tag");
+                                            CROW_THROW(invalid_template_exception("{{=: empty open tag"));
                                         if (tag_close.empty())
-                                            throw invalid_template_exception("{{=: empty close tag");
+                                            CROW_THROW(invalid_template_exception("{{=: empty close tag"));
 
                                         if (tag_close.find(" ") != tag_close.npos)
-                                            throw invalid_template_exception("{{=: invalid open/close tag: " + tag_open + " " + tag_close);
+                                            CROW_THROW(invalid_template_exception("{{=: invalid open/close tag: " + tag_open + " " + tag_close));
                                         succeeded = true;
                                         break;
                                     }
                                 }
                                 if (!succeeded)
-                                    throw invalid_template_exception("{{=: cannot find space between new open/close tags");
+                                    CROW_THROW(invalid_template_exception("{{=: cannot find space between new open/close tags"));
                             }
                             break;
                         default:
@@ -666,12 +666,12 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                 {
                     if (actions_[i].missing_end_pair())
                     {
-                        throw invalid_template_exception(
+                        CROW_THROW(invalid_template_exception(
                                 std::string("open tag has no matching end tag {{")
                                 + actions_[i].tag_char
                                 + " {{/ pair: "
                                 + body_.substr(actions_[i].start, actions_[i].end - actions_[i].start)
-                                );
+                                ));
                     }
                 }
 

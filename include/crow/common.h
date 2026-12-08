@@ -354,7 +354,11 @@ constexpr crow::HTTPMethod method_from_string(const char* str)
            crow::black_magic::is_equ_p(str, "UNLINK", 6) ? crow::HTTPMethod::Unlink :
 
            crow::black_magic::is_equ_p(str, "SOURCE", 6) ? crow::HTTPMethod::Source :
+#if CROW_HAS_EXCEPTIONS
                                                            throw std::runtime_error("invalid http method");
+#else
+                                                           (std::abort(), crow::HTTPMethod::InternalMethodCount);
+#endif
 }
 
 constexpr crow::HTTPMethod operator""_method(const char* str, size_t /*len*/)

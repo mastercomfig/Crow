@@ -637,7 +637,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
         {
             if (!erased_handler_)
             {
-                throw std::runtime_error(name_ + (!name_.empty() ? ": " : "") + "no handler for url " + rule_);
+                CROW_THROW(std::runtime_error(name_ + (!name_.empty() ? ": " : "") + "no handler for url " + rule_));
             }
         }
 
@@ -683,7 +683,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                   black_magic::compute_parameter_tag_from_args_list<
                     typename function_t::template arg<Indices>...>::value))
             {
-                throw std::runtime_error("route_dynamic: Handler type is mismatched with URL parameters: " + rule_);
+                CROW_THROW(std::runtime_error("route_dynamic: Handler type is mismatched with URL parameters: " + rule_));
             }
             auto ret = detail::routing_handler_call_helper::Wrapped<Func, typename function_t::template arg<Indices>...>();
             ret.template set_<
@@ -716,11 +716,11 @@ namespace crow // NOTE: Already documented in "crow/app.h"
         void validate() override
         {
             if (rule_.at(0) != '/')
-                throw std::runtime_error("Internal error: Routes must start with a '/'");
+                CROW_THROW(std::runtime_error("Internal error: Routes must start with a '/'"));
 
             if (!handler_)
             {
-                throw std::runtime_error(name_ + (!name_.empty() ? ": " : "") + "no handler for url " + rule_);
+                CROW_THROW(std::runtime_error(name_ + (!name_.empty() ? ": " : "") + "no handler for url " + rule_));
             }
         }
 
@@ -888,7 +888,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
         void validate()
         {
             if (!head_.IsSimpleNode())
-                throw std::runtime_error("Internal error: Trie header should be simple!");
+                CROW_THROW(std::runtime_error("Internal error: Trie header should be simple!"));
             optimize();
         }
 
@@ -1138,7 +1138,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
 
             //check if the last node already has a value (exact url already in Trie)
             if (idx->rule_index)
-                throw std::runtime_error("handler already exists for " + url);
+                CROW_THROW(std::runtime_error("handler already exists for " + url));
             idx->rule_index = rule_index;
         }
 
@@ -1259,7 +1259,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                 blueprints_.emplace_back(&blueprint);
             }
             else
-                throw std::runtime_error("blueprint \"" + blueprint.prefix_ + "\" already exists in blueprint \"" + prefix_ + '\"');
+                CROW_THROW(std::runtime_error("blueprint \"" + blueprint.prefix_ + "\" already exists in blueprint \"" + prefix_ + '\"'));
         }
 
 
@@ -1385,7 +1385,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                 blueprints_.emplace_back(&blueprint);
             }
             else
-                throw std::runtime_error("blueprint \"" + blueprint.prefix_ + "\" already exists in router");
+                CROW_THROW(std::runtime_error("blueprint \"" + blueprint.prefix_ + "\" already exists in router"));
         }
 
         void get_recursive_child_methods(Blueprint* blueprint, std::vector<HTTPMethod>& methods)
@@ -1505,7 +1505,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
             }
 
             if (rule_index >= rules.size())
-                throw std::runtime_error("Trie internal structure corrupted!");
+                CROW_THROW(std::runtime_error("Trie internal structure corrupted!"));
 
             if (rule_index == RULE_SPECIAL_REDIRECT_SLASH)
             {
@@ -1527,6 +1527,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                            << static_cast<uint64_t>(req.method) << " / "
                            << rules[rule_index]->get_methods();
 
+#if CROW_HAS_EXCEPTIONS
             try
             {
                 handle_upgrade_rule<App>(*rules[rule_index], req, res, std::move(adaptor));
@@ -1537,6 +1538,9 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                 res.end();
                 return;
             }
+#else
+            handle_upgrade_rule<App>(*rules[rule_index], req, res, std::move(adaptor));
+#endif
         }
 
         void get_found_bp(const std::vector<size_t>& bp_i, const std::vector<Blueprint*>& blueprints, std::vector<Blueprint*>& found_bps, size_t index = 0)
@@ -1760,6 +1764,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
             if (found.catch_all) {
                 auto catch_all = get_catch_all(found);
                 if (catch_all.has_handler()) {
+#if CROW_HAS_EXCEPTIONS
                     try
                     {
                         catch_all.handler_(req, res);
@@ -1768,6 +1773,9 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                     {
                         exception_handler_(res);
                     }
+#else
+                    catch_all.handler_(req, res);
+#endif
                 }
                 res.end();
             } else {
@@ -1776,7 +1784,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                 const size_t rule_index = found.rule_index;
 
                 if (rule_index >= rules.size())
-                    throw std::runtime_error("Trie internal structure corrupted!");
+                    CROW_THROW(std::runtime_error("Trie internal structure corrupted!"));
                 if (rule_index == RULE_SPECIAL_REDIRECT_SLASH) {
                     CROW_LOG_INFO << "Redirecting to a url with trailing slash: " << req.url;
                     res = response(301);
@@ -1793,6 +1801,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                     CROW_LOG_DEBUG << "Matched rule '" << rules[rule_index]->rule_ << "' " << static_cast<uint64_t>(req.
                                       method) << " / " << rules[rule_index]->get_methods();
 
+#if CROW_HAS_EXCEPTIONS
                     try {
                         BaseRule &rule = *rules[rule_index];
                         handle_rule<App>(rule, req, res, found.r_params);
@@ -1800,6 +1809,10 @@ namespace crow // NOTE: Already documented in "crow/app.h"
                         exception_handler_(res);
                         res.end();
                     }
+#else
+                    BaseRule &rule = *rules[rule_index];
+                    handle_rule<App>(rule, req, res, found.r_params);
+#endif
                 }
             }
         }
@@ -1902,6 +1915,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
             // any uncaught exceptions become 500s
             res = response(500);
 
+#if CROW_HAS_EXCEPTIONS
             try
             {
                 throw;
@@ -1919,6 +1933,7 @@ namespace crow // NOTE: Already documented in "crow/app.h"
             {
                 CROW_LOG_ERROR << "An uncaught exception occurred. The type was unknown so no information was available.";
             }
+#endif
         }
 
     private:
